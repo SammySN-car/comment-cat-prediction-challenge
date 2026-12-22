@@ -18,10 +18,16 @@ def build_preprocessor(num_cols, cat_cols):
     ])
 
 
+def _vectorizer(config):
+    # YAML has no tuple type, so ngram_range arrives as a list; sklearn requires a tuple.
+    config = dict(config)
+    if 'ngram_range' in config:
+        config['ngram_range'] = tuple(config['ngram_range'])
+    return TfidfVectorizer(**config)
+
+
 def build_tfidf(word_config, char_config):
-    tfidf_word = TfidfVectorizer(**word_config)
-    tfidf_char = TfidfVectorizer(**char_config)
-    return tfidf_word, tfidf_char
+    return _vectorizer(word_config), _vectorizer(char_config)
 
 
 def create_features(X, preprocessor, tfidf_word, tfidf_char, fit=True):
