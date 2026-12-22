@@ -115,7 +115,7 @@ def main():
     X_final = create_features(X, preprocessor, tfidf_word, tfidf_char, fit=True)
     test_final = create_features(test, preprocessor, tfidf_word, tfidf_char, fit=False)
 
-    stack = build_stacking(config['stacking'], config['models']['xgb'])
+    stack = build_stacking(config['stacking'], config['models'])
     stack.fit(X_final, Y)
     preds = stack.predict(test_final)
 

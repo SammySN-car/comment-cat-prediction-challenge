@@ -1,9 +1,10 @@
-import torch
 from xgboost import XGBClassifier
+
+from src.utils import resolve_device
 
 
 def build_xgb(config):
-    config = config.copy()
-    if config.get('device') == 'cuda':
-        config['device'] = 'cuda' if torch.cuda.is_available() else 'cpu'
+    config = dict(config)
+    if 'device' in config:
+        config['device'] = resolve_device(config['device'])
     return XGBClassifier(**config)
