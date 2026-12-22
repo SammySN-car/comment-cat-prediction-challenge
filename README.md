@@ -36,6 +36,7 @@ Given a comment with associated metadata (race, gender, religion, votes, emotico
     |-- config.yaml
     |-- requirements.txt
     |-- main.py
+    |-- tests/
     |-- 24f2006661-notebook-t12026 (6).ipynb
     |-- src/
         |-- utils.py
@@ -67,9 +68,27 @@ python main.py
 
 ### Required Data Files
 
+Place these in `./data/` (override with `data.data_dir` in `config.yaml`):
+
 - train.csv - Training data
-- test.csv - Test data
-- Sample.csv - Sample submission format
+- test.csv - Test data (its `post_id` column labels the submission rows)
+- Sample.csv - Sample submission format (only used if test.csv has no `post_id`)
+
+The submission is written to `./output/submission.csv`.
+
+XGBoost runs on CUDA when a GPU is visible (detected via PyTorch if it is
+installed) and on CPU otherwise.
+
+## Tests
+
+Offline tests on synthetic data cover preprocessing, feature building, config
+loading and the model builders:
+
+```bash
+pip install -r requirements-ci.txt
+ruff check .
+pytest -q
+```
 
 ## License
 

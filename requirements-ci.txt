@@ -1,0 +1,9 @@
+# Offline test + lint deps only (no GPU wheels, no LightGBM, no data).
+pandas>=2.0.0
+numpy>=1.23.0
+scikit-learn>=1.2.0
+scipy>=1.9.0
+pyyaml>=6.0
+xgboost-cpu>=2.0.0
+pytest>=8
+ruff>=0.6

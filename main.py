@@ -1,10 +1,8 @@
-"""Imports the os module. This module provides access to operating system functionalities. It allows the program to interact with the underlying system environment."""
+"""Train LR/SGD/SVM/XGB with stratified CV, then fit the stacking model and write submission.csv."""
 import os
 import gc
 import numpy as np
-import pandas as pd
 from sklearn.model_selection import StratifiedKFold
-from scipy.sparse import hstack, csr_matrix
 
 from src.utils import load_config, set_seed
 from src.data import load_data, prepare_data
@@ -15,7 +13,7 @@ from src.models.svm import build_svm
 from src.models.xgb import build_xgb
 from src.models.stacking import build_stacking
 from src.evaluation import evaluate, print_report
-from src.ensemble import create_submission
+from src.ensemble import create_submission, submission_ids
 
 
 def main():
@@ -105,7 +103,7 @@ def main():
     print(f"SVM: {np.mean(svm_scores):.4f}")
     print(f"XGB: {np.mean(xgb_scores):.4f}")
 
-    print(f"\n--- Classification Reports (Last Fold) ---")
+    print("\n--- Classification Reports (Last Fold) ---")
     for name in ['lr', 'sgd', 'svm', 'xgb']:
         print(f"\n{name.upper()}:")
         print_report(last_fold_preds['y_true'], last_fold_preds[name])
@@ -117,17 +115,12 @@ def main():
     X_final = create_features(X, preprocessor, tfidf_word, tfidf_char, fit=True)
     test_final = create_features(test, preprocessor, tfidf_word, tfidf_char, fit=False)
 
-    stack = build_stacking(config['stacking'], config['models']['xgb'])
+    stack = build_stacking(config['stacking'], config['models'])
     stack.fit(X_final, Y)
     preds = stack.predict(test_final)
 
     sample_path = os.path.join(data_dir, config['data'].get('sample_file', 'Sample.csv'))
-    if os.path.exists(sample_path):
-        sample = pd.read_csv(sample_path)
-        test_ids = sample.iloc[:, 0]
-    else:
-        test_ids = np.arange(len(test))
-
+    test_ids = submission_ids(raw_test, sample_path)
     create_submission(test_ids, preds, os.path.join(output_dir, 'submission.csv'))
 
     print("\nDone!")
