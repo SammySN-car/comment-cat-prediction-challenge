@@ -2,7 +2,6 @@
 import os
 import gc
 import numpy as np
-import pandas as pd
 from sklearn.model_selection import StratifiedKFold
 
 from src.utils import load_config, set_seed
@@ -14,7 +13,7 @@ from src.models.svm import build_svm
 from src.models.xgb import build_xgb
 from src.models.stacking import build_stacking
 from src.evaluation import evaluate, print_report
-from src.ensemble import create_submission
+from src.ensemble import create_submission, submission_ids
 
 
 def main():
@@ -121,12 +120,7 @@ def main():
     preds = stack.predict(test_final)
 
     sample_path = os.path.join(data_dir, config['data'].get('sample_file', 'Sample.csv'))
-    if os.path.exists(sample_path):
-        sample = pd.read_csv(sample_path)
-        test_ids = sample.iloc[:, 0]
-    else:
-        test_ids = np.arange(len(test))
-
+    test_ids = submission_ids(raw_test, sample_path)
     create_submission(test_ids, preds, os.path.join(output_dir, 'submission.csv'))
 
     print("\nDone!")
