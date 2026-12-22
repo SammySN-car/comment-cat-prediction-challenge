@@ -30,11 +30,11 @@ def handling_features(df):
 
     df["disability"] = pd.to_numeric(df["disability"], errors="coerce").fillna(0).astype(int)
 
+    # ISO8601 accepts timestamps with or without fractional seconds; a single strict
+    # format string raised on the first row that lacked ".%f". Unparseable -> hour -1.
     df["hour"] = pd.to_datetime(
-        df["created_date"],
-        format="%Y-%m-%d %H:%M:%S.%f%z",
-        utc=True
-    ).dt.hour
+        df["created_date"], format="ISO8601", utc=True, errors="coerce"
+    ).dt.hour.fillna(-1).astype(int)
     df = df.drop(columns=["created_date"])
     df = df.drop(columns=["post_id"])
 
