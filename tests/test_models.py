@@ -24,10 +24,10 @@ def test_build_xgb_respects_explicit_cpu():
 
 def test_stacking_uses_model_config():
     models = {**CONFIG["models"], "xgb": {**CONFIG["models"]["xgb"], "device": "cpu", "n_estimators": 5}}
-    models["lr"] = {**models["lr"], "C": 0.5}
+    models["lr"] = {**models["lr"], "max_iter": 321}
     stack = build_stacking({"cv": 2, "n_jobs": 1}, models)
     est = dict(stack.estimators)
-    assert est["lr"].C == 0.5
+    assert est["lr"].max_iter == 321
     assert est["xgb"].get_params()["n_estimators"] == 5
     assert stack.final_estimator.get_params()["device"] == "cpu"
 

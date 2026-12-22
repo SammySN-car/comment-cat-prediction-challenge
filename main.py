@@ -1,4 +1,4 @@
-"""Imports the os module. This module provides access to operating system functionalities. It allows the program to interact with the underlying system environment."""
+"""Train LR/SGD/SVM/XGB with stratified CV, then fit the stacking model and write submission.csv."""
 import os
 import gc
 import numpy as np
