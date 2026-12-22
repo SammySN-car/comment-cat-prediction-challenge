@@ -1,4 +1,3 @@
-import numpy as np
 from sklearn.pipeline import Pipeline
 from sklearn.compose import ColumnTransformer
 from sklearn.preprocessing import PowerTransformer, OneHotEncoder
@@ -13,11 +12,10 @@ def build_preprocessor(num_cols, cat_cols):
     cat_pipeline = Pipeline([
         ('ohe', OneHotEncoder(handle_unknown='ignore', sparse_output=True))
     ])
-    preprocessor = ColumnTransformer([
+    return ColumnTransformer([
         ('num', num_pipeline, num_cols),
         ('cat', cat_pipeline, cat_cols)
     ])
-    return preprocessor
 
 
 def build_tfidf(word_config, char_config):
@@ -35,5 +33,4 @@ def create_features(X, preprocessor, tfidf_word, tfidf_char, fit=True):
         X_processed = preprocessor.transform(X)
         tw = tfidf_word.transform(X['comment'])
         tc = tfidf_char.transform(X['comment'])
-    X_final = hstack([csr_matrix(X_processed), tw, tc])
-    return X_final
+    return hstack([csr_matrix(X_processed), tw, tc])

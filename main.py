@@ -3,7 +3,6 @@ import gc
 import numpy as np
 import pandas as pd
 from sklearn.model_selection import StratifiedKFold
-from scipy.sparse import hstack, csr_matrix
 
 from src.utils import load_config, set_seed
 from src.data import load_data, prepare_data
@@ -104,7 +103,7 @@ def main():
     print(f"SVM: {np.mean(svm_scores):.4f}")
     print(f"XGB: {np.mean(xgb_scores):.4f}")
 
-    print(f"\n--- Classification Reports (Last Fold) ---")
+    print("\n--- Classification Reports (Last Fold) ---")
     for name in ['lr', 'sgd', 'svm', 'xgb']:
         print(f"\n{name.upper()}:")
         print_report(last_fold_preds['y_true'], last_fold_preds[name])
